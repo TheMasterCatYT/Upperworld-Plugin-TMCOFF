@@ -1,5 +1,7 @@
 # Upperworld
 
+(THIS PLUGIN WAS VIBECODED)
+
 Paper 1.21.11 plugin that raises the End build limit to Y=2031 and generates
 floating islands above the End. Other dimensions are not changed.
 
@@ -75,6 +77,8 @@ continue with another biome.
 Biomes created by the plugin are named `upperworld:<file name>` in the game.
 
 ## Add trees or rocks
+
+DISCLAIMER: ASSETS ARE OBTAINED FROM HORACE CREATIONS (https://www.horacecreations.com/store?category=assets)
 
 Put a Litematica file saved in Minecraft 1.21.11 into `schematics` and set its name in a
 biome file. One file can contain several objects as long as they do not touch each other.
