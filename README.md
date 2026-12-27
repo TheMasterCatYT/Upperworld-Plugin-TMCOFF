@@ -1,15 +1,20 @@
 # Upperworld
 
-(THIS PLUGIN WAS VIBECODED)
+> **Disclaimer:** Plugin has been Vibecoded
+>
+> **Disclaimer:** All assets come from Horace Creations
 
 Paper 1.21.11 plugin that raises the End build limit to Y=2031 and generates
 floating islands above the End. Other dimensions are not changed.
+Up to version 0.3.0 it was called EndHeight.
 
 - **Regular islands** from Y=600 up. They get larger and more common with height, from
   about 24 to 220 blocks wide by default. Every island has its own shape and one of 14 biomes.
 - **Paradise islands** around Y=1800, about 500 blocks wide, with rounded edges, giant trees,
   lakes and one of 4 biomes. Each lake feeds a waterfall that ends in a closed pool on
   an island in the Y=600 range. Water never goes below that pool.
+- **Ruins** in End style on both kinds of islands, without any loot.
+- **Advancements** in their own tab, called "Unexplored".
 
 ## Biomes
 
@@ -38,22 +43,55 @@ floating islands above the End. Other dimensions are not changed.
 
 How common each one is can be changed in `config.yml`.
 
+## Ruins
+
+There are 29 ruins, from a few broken pillars to towers, temples, pyramids and citadels.
+They are made of End stone bricks, purpur and obsidian, and contain no chests, barrels or
+other containers. Larger islands get larger ruins.
+
+By default, about one in four regular islands has a ruin, and every paradise island has two.
+`white_rocks` and `basalt_rocks` have none. All of this can be changed under `ruins` in
+`config.yml`.
+
+## Advancements
+
+The "Unexplored" tab appears as soon as a player enters the End.
+
+| Advancement | How to get it |
+|---|---|
+| Upperwhat? | Reach Y=600 in the End |
+| Ruins from Nowhere... | Enter a ruin |
+
 ## Install
 
 1. Back up the server's End world.
-2. Copy `Upperworld-0.5.0.jar` into `plugins`.
+2. Copy `Upperworld-0.6.0.jar` into `plugins`.
 3. Fully restart the server. `/reload` is not enough.
 4. Edit the files in `plugins/Upperworld` if needed, then restart again.
 
-## Update from Upperworld's Old versions
+## Update from Upperworld 0.4.0 or 0.5.0
 
 1. Stop the server and back up its End world.
-2. Replace `Upperworld-0.4.0.jar` with `Upperworld-0.5.0.jar` in `plugins`. Never start the
+2. Replace the old `Upperworld` jar in `plugins` with `Upperworld-0.6.0.jar`. Never start the
    server without either of them, because that deletes everything above Y=255 in the End.
-3. Start the server. The new biomes are added to `config.yml`, and your settings are kept.
+3. Start the server. New settings are added to `config.yml`, and your own are kept.
 
-Islands stay where they were and keep their shape. Islands that were only partly generated can
-continue with another biome.
+Islands stay where they were and keep their shape. Ruins only appear in newly generated
+chunks, so a ruin next to chunks that already exist can be cut off. When updating from 0.4.0,
+islands that were only partly generated can continue with another biome.
+
+## Update from EndHeight
+
+1. Back up the server's End world.
+2. Delete the `EndHeight` jar from `plugins`, but keep the `plugins/EndHeight` folder.
+3. Copy `Upperworld-0.6.0.jar` into `plugins` in the same step. Never start the server
+   without either of them, because that deletes everything above Y=255 in the End.
+4. Start the server. The settings, biomes and schematics from `plugins/EndHeight` are
+   imported. Once everything works, that folder can be deleted.
+
+`config.yml` is converted to the new format, and the previous file is kept as
+`config-backup-<number>.yml`. Biomes are renamed from `endheight:` to `upperworld:`, also in
+chunks that already exist, as soon as they are loaded.
 
 ## Files in plugins/Upperworld
 
@@ -61,7 +99,7 @@ continue with another biome.
 |---|---|
 | `config.yml` | Heights, island sizes, and which biomes islands use |
 | `biomes/` | One file per biome. `paradise.yml` explains every setting |
-| `schematics/` | Litematica files with the trees and rocks used by the biomes |
+| `schematics/` | Litematica files with the trees, rocks and ruins |
 | `generated-datapack/` | Written by the plugin. Do not edit or delete it |
 
 ## Add a biome
@@ -78,8 +116,6 @@ Biomes created by the plugin are named `upperworld:<file name>` in the game.
 
 ## Add trees or rocks
 
-DISCLAIMER: ASSETS ARE OBTAINED FROM HORACE CREATIONS (https://www.horacecreations.com/store?category=assets)
-
 Put a Litematica file saved in Minecraft 1.21.11 into `schematics` and set its name in a
 biome file. One file can contain several objects as long as they do not touch each other.
 Saved mobs are ignored. Objects that are too big for an island are not used on it.
@@ -91,6 +127,11 @@ Saved mobs are ignored. Objects that are too big for an island are not used on i
 - Save leaves with `persistent=true`, or they can decay.
 - An object on regular islands that is taller than 46 blocks changes the height of all island
   layers, so new islands no longer line up with existing chunks.
+
+## Change the ruins
+
+Put your own Litematica file into `schematics` and set its name under `ruins` in `config.yml`.
+The same rules apply as for trees and rocks. Containers in a file are placed empty.
 
 ## Good to know
 
@@ -111,12 +152,15 @@ Saved mobs are ignored. Objects that are too big for an island are not used on i
 - The height applies to every world using the `minecraft:the_end` dimension type,
   including extra End worlds made by other plugins. Islands only generate in the
   main End.
-- The trees and rocks in `schematics` come from third-party packs. Check their licenses
-  before you publish this plugin.
+- The trees and rocks in `schematics` come from packs by Horace Creations. Check their
+  licenses before you publish this plugin. The ruins were built for this plugin.
 
 ## Performance
 
-Islands are computed per chunk on Paper's worker threads, with no repeating tasks.
+Islands are computed per chunk on Paper's worker threads, and their blocks are written
+directly into the chunk. If a Paper build stores chunks differently, the plugin uses the
+slower official API instead and says so in the log. The result is the same. The only
+repeating task is a small check once per second for players in the End who enter a ruin.
 Water is placed already settled, so waterfalls do not cause block updates.
 The bundled trees only use blocks that stay in place, and their leaves never decay or
 recalculate. For faster chunk generation, lower `highest-diameter` or raise `highest-gap`.
